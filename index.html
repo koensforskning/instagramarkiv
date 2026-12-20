@@ -165,6 +165,10 @@
       const card = document.createElement('article');
       card.className = 'card';
 
+      // Stable link based on the existing image filename.
+      const postNumber = images[0].match(/(?:^|\/)(\d+)_\d+\.[^/]+$/);
+      if (postNumber) card.id = `post-${postNumber[1]}`;
+
       const carousel = createCarousel(images);
       card.appendChild(carousel);
 
@@ -178,9 +182,21 @@
     });
   }
 
+  function scrollToPost() {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const post = document.getElementById(id);
+    if (post) post.scrollIntoView({ block: 'start' });
+  }
+
+  window.addEventListener('hashchange', scrollToPost);
+
   fetch('captions.json')
     .then(r => r.json())
-    .then(renderPosts)
+    .then(posts => {
+      renderPosts(posts);
+      scrollToPost();
+    })
     .catch(err => {
       console.error(err);
       document.querySelector('.gallery').innerHTML =
