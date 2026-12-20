@@ -1,7 +1,9 @@
+
 <!doctype html>
 <html lang="da">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Instagram arkiv Det Kgl. Biblioteks Kønsforskningsservice</title>
 
   <style>
@@ -19,7 +21,7 @@
     }
 
     header {
-      position: static;           
+      position: static;
       text-align: center;
       padding: 2rem 1rem 1rem;
       background: #ffe8fa;
@@ -28,7 +30,7 @@
     header h1 {
       margin: 0 0 0.5rem;
       font-size: 5rem;
-      color:#4a2692;
+      color: #4a2692;
     }
 
     header p {
@@ -40,17 +42,16 @@
     }
 
     /* 3-COLUMN GRID */
-   .gallery {
-  display: grid;
-  /* auto-fit = as many columns as will fit, min 500px wide */
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  padding: 0 16px 32px;
-  max-width: 1200px;
-  margin: 0 auto; /* center the grid on large screens */
-}
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 0 16px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
-    /* SINGLE Post*/
+    /* SINGLE POST */
     .card {
       background: #fff;
       border-radius: 4px;
@@ -62,7 +63,7 @@
 
     .card img {
       width: 100%;
-      height: auto;     
+      height: auto;
       display: block;
     }
 
@@ -71,7 +72,7 @@
       font-size: 0.9rem;
       line-height: 1.4;
       color: #222;
-      white-space: pre-wrap;    /* respects the line breaks from JSON */
+      white-space: pre-wrap;
     }
 
     .missing {
@@ -86,6 +87,56 @@
       background: #eee;
       text-align: center;
     }
+
+    /* PERMANENT LINKS TO POSTS */
+    .post-link,
+    .back-link {
+      color: #4a2692;
+      font-weight: 600;
+    }
+
+    .post-link {
+      display: block;
+      padding: 0.75rem 0.9rem;
+      margin-top: auto;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin: 1rem auto;
+    }
+
+    .back-link[hidden] {
+      display: none;
+    }
+
+    /* INDIVIDUAL POST VIEW */
+    .gallery.single {
+      grid-template-columns: minmax(0, 680px);
+      justify-content: center;
+    }
+
+    /* MOBILE AND TABLET */
+    @media (max-width: 900px) {
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header h1 {
+        font-size: 3.5rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 2.5rem;
+      }
+    }
   </style>
 </head>
 
@@ -94,99 +145,189 @@
     <h1>Instagram arkiv</h1>
     <p>
       Her kan du finde alle posts der er blevet slået op på instagram af profilen
-      Kønsforskning Det Kgl. Bibliotek i perioden 2021 til 2025. Hvis du gerne vil læse den rapport eller artikel som posten referer til, kan de <a href="https://koensforskning.github.io/instagramarkiv/links.html" target="_blank">findes her</a>. <br> <br>
-      <em>Tekst og billeder er <a href="https://creativecommons.org/licenses/by/4.0/deed.da" target="_blank">CC BY 4.0</a> Det Kgl. Biblioteks Kønsforskningsservice, <br> medmindre andet er angivet</em>.
+      Kønsforskning Det Kgl. Bibliotek i perioden 2021 til 2025. Hvis du gerne vil læse den rapport eller artikel som posten referer til, kan de
+      <a href="https://koensforskning.github.io/instagramarkiv/links.html" target="_blank" rel="noopener">findes her</a>.
+      <br><br>
+      <em>Tekst og billeder er
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.da" target="_blank" rel="noopener">CC BY 4.0</a>
+        Det Kgl. Biblioteks Kønsforskningsservice,
+        <br>medmindre andet er angivet
+      </em>.
+    </p>
+  </header>
+
+  <a class="back-link" href="./" hidden>
+    ← Tilbage til alle opslag
+  </a>
 
   <main class="gallery"></main>
 
-   <script>
-  function createCarousel(images) {
-    const carousel = document.createElement('div');
-    carousel.className = 'carousel';
+  <script>
+    function createCarousel(images) {
+      const carousel = document.createElement('div');
+      carousel.className = 'carousel';
 
-    const imgEl = document.createElement('img');
-    imgEl.src = images[0];
-    imgEl.alt = '';
+      const imgEl = document.createElement('img');
+      imgEl.src = images[0];
+      imgEl.alt = '';
 
-    const prevBtn = document.createElement('button');
-    prevBtn.className = 'carousel-button prev';
-    prevBtn.type = 'button';
-    prevBtn.innerText = '‹';
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'carousel-button prev';
+      prevBtn.type = 'button';
+      prevBtn.innerText = '‹';
+      prevBtn.setAttribute('aria-label', 'Forrige billede');
 
-    const nextBtn = document.createElement('button');
-    nextBtn.className = 'carousel-button next';
-    nextBtn.type = 'button';
-    nextBtn.innerText = '›';
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'carousel-button next';
+      nextBtn.type = 'button';
+      nextBtn.innerText = '›';
+      nextBtn.setAttribute('aria-label', 'Næste billede');
 
-    const counter = document.createElement('div');
-    counter.className = 'carousel-counter';
-    counter.textContent = `1 / ${images.length}`;
+      const counter = document.createElement('div');
+      counter.className = 'carousel-counter';
+      counter.textContent = `1 / ${images.length}`;
 
-    let index = 0;
+      let index = 0;
 
-    function go(delta) {
-      index = (index + delta + images.length) % images.length;
-      imgEl.src = images[index];
-      counter.textContent = `${index + 1} / ${images.length}`;
+      function go(delta) {
+        index = (index + delta + images.length) % images.length;
+        imgEl.src = images[index];
+        counter.textContent = `${index + 1} / ${images.length}`;
+      }
+
+      prevBtn.addEventListener('click', () => go(-1));
+      nextBtn.addEventListener('click', () => go(1));
+
+      carousel.appendChild(imgEl);
+
+      // Only show buttons and counter if there is more than one image
+      if (images.length > 1) {
+        carousel.appendChild(prevBtn);
+        carousel.appendChild(nextBtn);
+        carousel.appendChild(counter);
+      }
+
+      return carousel;
     }
 
-    prevBtn.addEventListener('click', () => go(-1));
-    nextBtn.addEventListener('click', () => go(1));
+    // Get images from the existing JSON structure
+    function getImages(item) {
+      let images = Array.isArray(item.images)
+        ? item.images.slice()
+        : [];
 
-    carousel.appendChild(imgEl);
-
-    // Only show buttons + counter if there is more than one image
-    if (images.length > 1) {
-      carousel.appendChild(prevBtn);
-      carousel.appendChild(nextBtn);
-      carousel.appendChild(counter);
-    }
-
-    return carousel;
-  }
-
-  function renderPosts(posts) {
-    const gallery = document.querySelector('.gallery');
-    gallery.innerHTML = '';
-
-    // Optional: sort newest → oldest by creation_timestamp if present
-    posts.sort((a, b) => (b.creation_timestamp || 0) - (a.creation_timestamp || 0));
-
-    posts.forEach(item => {
-      // Normalize images: prefer item.images, fall back to output_image
-      let images = Array.isArray(item.images) ? item.images.slice() : [];
       if (!images.length && item.output_image) {
         images = [item.output_image];
       }
 
-      // Skip posts with no usable images
-      if (!images.length) return;
+      return images;
+    }
 
-      const card = document.createElement('article');
-      card.className = 'card';
+    // Extract the post ID from the image filename
+    // Example: images/0088_1.png becomes 0088
+    function getPostId(item) {
+      const images = getImages(item);
+      const first = images[0] || '';
 
-      const carousel = createCarousel(images);
-      card.appendChild(carousel);
+      const match = first.match(/(?:^|\/)(\d+)_\d+\.[^/]+$/);
 
-      const captionText = item.caption || '';
-      const captionEl = document.createElement('p');
-      captionEl.className = 'caption';
-      captionEl.textContent = captionText;
+      return match ? match[1] : null;
+    }
 
-      card.appendChild(captionEl);
-      gallery.appendChild(card);
-    });
-  }
+    function renderPosts(posts) {
+      const gallery = document.querySelector('.gallery');
+      gallery.innerHTML = '';
 
-  fetch('captions.json')
-    .then(r => r.json())
-    .then(renderPosts)
-    .catch(err => {
-      console.error(err);
-      document.querySelector('.gallery').innerHTML =
-        '<p>Kunne ikke indlæse opslag.</p>';
-    });
-</script>
+      // Check whether the URL requests an individual post
+      const requested =
+        new URLSearchParams(window.location.search).get('post')
+        || (window.location.hash.match(/^#post-(\d+)$/) || [])[1];
+
+      const single = Boolean(requested);
+
+      // Switch between gallery and individual post layout
+      gallery.classList.toggle('single', single);
+
+      document.querySelector('.back-link').hidden = !single;
+
+      // If a specific post is requested, display only that post
+      if (single) {
+        posts = posts.filter(item => getPostId(item) === requested);
+
+        if (!posts.length) {
+          gallery.textContent = 'Opslaget blev ikke fundet.';
+          return;
+        }
+
+        document.title =
+          `Opslag ${requested} – Instagram arkiv`;
+      }
+
+      // Sort newest to oldest
+      posts.sort(
+        (a, b) =>
+          (b.creation_timestamp || 0) -
+          (a.creation_timestamp || 0)
+      );
+
+      posts.forEach(item => {
+        const images = getImages(item);
+
+        // Skip posts without usable images
+        if (!images.length) return;
+
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const id = getPostId(item);
+
+        if (id) {
+          card.id = `post-${id}`;
+        }
+
+        // Add image carousel
+        const carousel = createCarousel(images);
+        card.appendChild(carousel);
+
+        // Add caption
+        const captionText = item.caption || '';
+        const captionEl = document.createElement('p');
+        captionEl.className = 'caption';
+        captionEl.textContent = captionText;
+
+        card.appendChild(captionEl);
+
+        // Add a permanent link to each post in the gallery
+        if (id && !single) {
+          const link = document.createElement('a');
+          link.className = 'post-link';
+          link.href = `?post=${encodeURIComponent(id)}`;
+          link.textContent = 'Åbn opslag';
+
+          card.appendChild(link);
+        }
+
+        gallery.appendChild(card);
+      });
+    }
+
+    // Load the existing JSON file
+    fetch('captions.json')
+      .then(r => {
+        if (!r.ok) {
+          throw new Error(`HTTP ${r.status}`);
+        }
+
+        return r.json();
+      })
+      .then(renderPosts)
+      .catch(err => {
+        console.error(err);
+
+        document.querySelector('.gallery').innerHTML =
+          '<p>Kunne ikke indlæse opslag.</p>';
+      });
+  </script>
 
 </body>
 </html>
